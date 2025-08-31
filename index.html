@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="CodeSync - A modern platform for developers to sync, manage, and collaborate on coding projects with efficiency and security.">
+  <meta name="keywords" content="CodeSync, coding, collaboration, cloud storage, developer tools, sync projects">
+  <meta name="author" content="CodeSync Team">
+  <meta property="og:title" content="CodeSync | Sync Your Code, Elevate Your Workflow">
+  <meta property="og:description" content="CodeSync seamlessly integrates with your cloud storage to manage, sync, and collaborate on your projects with ease.">
+  <meta property="og:image" content="https://images.unsplash.com/photo-1516321318423-9b5e639c3f66?q=80&w=2070&auto=format&fit=crop">
+  <meta property="og:url" content="https://codesync.example.com">
+  <meta property="og:type" content="website">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="CodeSync | Sync Your Code, Elevate Your Workflow">
+  <meta name="twitter:description" content="CodeSync seamlessly integrates with your cloud storage to manage, sync, and collaborate on your projects with ease.">
+  <meta name="twitter:image" content="https://images.unsplash.com/photo-1516321318423-9b5e639c3f66?q=80&w=2070&auto=format&fit=crop">
+  <meta name="theme-color" content="#0f172a">
+  <title>CodeSync | Sync Your Code, Elevate Your Workflow</title>
+  <link rel="icon" type="image/png" href="https://via.placeholder.com/32x32.png?text=CS" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+</head>
+<body class="bg-gray-50 text-gray-900 font-inter">
+  <nav class="bg-white shadow-sm fixed w-full z-10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex justify-between items-center h-16">
+        <a href="#" class="text-2xl font-bold text-teal-600">CodeSync</a>
+        <div class="hidden md:flex space-x-8">
+          <a href="#" class="text-gray-600 hover:text-teal-600 transition">Features</a>
+          <a href="#" class="text-gray-600 hover:text-teal-600 transition">About</a>
+          <a href="#" class="text-gray-600 hover:text-teal-600 transition">Pricing</a>
+          <a href="#" class="text-gray-600 hover:text-teal-600 transition">Contact</a>
+        </div>
+        <div class="hidden md:flex space-x-4">
+          <a href="signin.html" class="text-gray-600 hover:text-teal-600 transition">Sign In</a>
+          <a href="signup.html" class="bg-teal-600 text-white px-4 py-2 rounded-md hover:bg-teal-700 transition">Sign Up</a>
+        </div>
+        <div class="md:hidden">
+          <button id="menuToggle" class="text-gray-600 focus:outline-none" onclick="toggleMenu()">
+            <i class="fas fa-bars text-2xl"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+    <div id="mobileMenu" class="hidden md:hidden bg-white shadow-sm">
+      <div class="px-4 pt-2 pb-4 space-y-2">
+        <a href="#" class="block text-gray-600 hover:text-teal-600">Features</a>
+        <a href="#" class="block text-gray-600 hover:text-teal-600">About</a>
+        <a href="#" class="block text-gray-600 hover:text-teal-600">Pricing</a>
+        <a href="#" class="block text-gray-600 hover:text-teal-600">Contact</a>
+        <a href="signin.html" class="block text-gray-600 hover:text-teal-600">Sign In</a>
+        <a href="signup.html" class="block bg-teal-600 text-white px-4 py-2 rounded-md text-center hover:bg-teal-700">Sign Up</a>
+      </div>
+    </div>
+  </nav>
+
+  <section class="min-h-screen flex items-center justify-center bg-gradient-to-b from-teal-50 to-gray-50 pt-16">
+    <div class="text-center max-w-3xl mx-auto px-4">
+      <h1 class="text-4xl md:text-5xl font-bold text-gray-900 mb-6 animate-on-scroll">Sync Your Code, Elevate Your Workflow</h1>
+      <p class="text-lg md:text-xl text-gray-600 mb-8 animate-on-scroll">CodeSync seamlessly integrates with your cloud storage to manage, sync, and collaborate on your projects with ease.</p>
+      <a href="signup.html" class="bg-teal-600 text-white px-6 py-3 rounded-md hover:bg-teal-700 transition animate-on-scroll">Get Started Now</a>
+      <div class="stars absolute inset-0 overflow-hidden pointer-events-none">
+        <script>
+          for (let i = 0; i < 50; i++) {
+            const star = document.createElement('span');
+            star.className = 'absolute bg-white w-1 h-1 rounded-full opacity-50';
+            star.style.top = Math.random() * 100 + '%';
+            star.style.left = Math.random() * 100 + '%';
+            star.style.animation = `twinkle ${2 + Math.random() * 3}s infinite`;
+            document.querySelector('.stars').appendChild(star);
+          }
+        </script>
+      </div>
+    </div>
+  </section>
+
+  <section class="py-16 bg-white">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <h2 class="text-3xl md:text-4xl font-bold text-gray-900 text-center mb-12 animate-on-scroll">Why Choose CodeSync?</h2>
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+        <div class="p-6 bg-gray-50 rounded-lg shadow-sm text-center animate-on-scroll">
+          <i class="fas fa-code text-3xl text-teal-600 mb-4"></i>
+          <h3 class="text-xl font-semibold text-gray-900 mb-2">Efficient Coding</h3>
+          <p class="text-gray-600">Streamlined tools for faster development.</p>
+        </div>
+        <div class="p-6 bg-gray-50 rounded-lg shadow-sm text-center animate-on-scroll">
+          <i class="fas fa-lock text-3xl text-teal-600 mb-4"></i>
+          <h3 class="text-xl font-semibold text-gray-900 mb-2">Secure Storage</h3>
+          <p class="text-gray-600">Your code stays safe in the cloud.</p>
+        </div>
+        <div class="p-6 bg-gray-50 rounded-lg shadow-sm text-center animate-on-scroll">
+          <i class="fas fa-sync-alt text-3xl text-teal-600 mb-4"></i>
+          <h3 class="text-xl font-semibold text-gray-900 mb-2">Seamless Sync</h3>
+          <p class="text-gray-600">Access your projects anywhere, anytime.</p>
+        </div>
+        <div class="p-6 bg-gray-50 rounded-lg shadow-sm text-center animate-on-scroll">
+          <i class="fas fa-users text-3xl text-teal-600 mb-4"></i>
+          <h3 class="text-xl font-semibold text-gray-900 mb-2">Team Collaboration</h3>
+          <p class="text-gray-600">Work together in real-time.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="py-16 bg-gray-50">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-12">
+        <div class="animate-from-left">
+          <h2 class="text-3xl md:text-4xl font-bold text-gray-900 mb-4">Automate Any Workflow</h2>
+          <p class="text-lg text-gray-600 mb-6">Optimize your process with simpleទ0simple and secure CI/CD.</p>
+          <ul class="space-y-4">
+            <li class="flex items-center justify-between cursor-pointer" onclick="toggleText(this, 'text1')">
+              <span class="text-gray-900">Discover GitHub Actions</span>
+              <span class="plus-icon text-teal-600"><i class="fas fa-plus"></i></span>
+            </li>
+            <div id="text1" class="hidden-text text-gray-600 ml-4 hidden">Automate your workflows with GitHub Actions for seamless CI/CD integration.</div>
+            <li class="flex items-center justify-between cursor-pointer" onclick="toggleText(this, 'text2')">
+              <span class="text-gray-900">Get Up and Running in Seconds</span>
+              <span class="plus-icon text-teal-600"><i class="fas fa-plus"></i></span>
+            </li>
+            <div id="text2" class="hidden-text text-gray-600 ml-4 hidden">Set up your projects quickly with pre-configured templates.</div>
+            <li class="flex items-center justify-between cursor-pointer" onclick="toggleText(this, 'text3')">
+              <span class="text-gray-900">Build on the Go</span>
+              <span class="plus-icon text-teal-600"><i class="fas fa-plus"></i></span>
+            </li>
+            <div id="text3" class="hidden-text text-gray-600 ml-4 hidden">Access and build your projects from anywhere with cloud support.</div>
+            <li class="flex items-center justify-between cursor-pointer" onclick="toggleText(this, 'text4')">
+              <span class="text-gray-900">Integrate the Tools You Love</span>
+              <span class="plus-icon text-teal-600"><i class="fas fa-plus"></i></span>
+            </li>
+            <div id="text4" class="hidden-text text-gray-600 ml-4 hidden">Connect with your favorite tools like Slack, Jira, and more.</div>
+          </ul>
+        </div>
+        <div class="animate-from-right">
+          <div class="bg-white p-6 rounded-lg shadow-sm">
+            <div class="text-gray-600 mb-4">45,167 workflow runs</div>
+            <div class="space-y-4">
+              <div class="flex items-start space-x-4">
+                <i class="fas fa-check-circle text-teal-600 mt-1"></i>
+                <div>
+                  <p class="font-semibold text-gray-900">Fix IE12 incompatibilities</p>
+                  <p class="text-sm text-gray-600">Build, test and deploy #15078: pull request #2391322 synchronize by mona</p>
+                  <p class="text-sm text-gray-500">1 hour ago • 5m 40s</p>
+                </div>
+              </div>
+              <div class="flex items-start space-x-4">
+                <i class="fas fa-check-circle text-teal-600 mt-1"></i>
+                <div>
+                  <p class="font-semibold text-gray-900">Accessibility tests</p>
+                  <p class="text-sm text-gray-600">Build, test and deploy #15078: pull request #2391322 synchronize by mona</p>
+                  <p class="text-sm text-gray-500">1 hour ago • 5m 40s</p>
+                </div>
+              </div>
+              <div class="flex items-start space-x-4">
+                <i class="fas fa-check-circle text-teal-600 mt-1"></i>
+                <div>
+                  <p class="font-semibold text-gray-900">Update changelog and release notes</p>
+                  <p class="text-sm text-gray-600">Build, test and deploy #15078: pull request #2391322 synchronize by mona</p>
+                  <p class="text-sm text-gray-500">1 hour ago • 5m 40s</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="py-8 bg-white animate-on-scroll">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 overflow-hidden">
+      <div class="marquee-content flex space-x-8 animate-marquee">
+        <i class="fab fa-html5 text-4xl text-gray-600"></i>
+        <i class="fab fa-css3-alt text-4xl text-gray-600"></i>
+        <i class="fab fa-js text-4xl text-gray-600"></i>
+        <i class="fab fa-python text-4xl text-gray-600"></i>
+        <i class="fab fa-react text-4xl text-gray-600"></i>
+        <i class="fab fa-node text-4xl text-gray-600"></i>
+        <i class="fab fa-git-alt text-4xl text-gray-600"></i>
+      </div>
+    </div>
+  </section>
+
+  <footer class="py-8 bg-gray-900 text-white">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+      <div class="flex justify-center space-x-6 mb-4">
+        <a href="#" class="text-white hover:text-teal-400"><i class="fab fa-twitter text-2xl"></i></a>
+        <a href="#" class="text-white hover:text-teal-400"><i class="fab fa-linkedin text-2xl"></i></a>
+        <a href="#" class="text-white hover:text-teal-400"><i class="fab fa-github text-2xl"></i></a>
+      </div>
+      <p>© 2025 CodeSync. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <script>
+    function toggleMenu() {
+      const menuToggle = document.getElementById('menuToggle');
+      const mobileMenu = document.getElementById('mobileMenu');
+      menuToggle.classList.toggle('active');
+      mobileMenu.classList.toggle('hidden');
+    }
+
+    function toggleText(element, textId) {
+      const textElement = document.getElementById(textId);
+      const icon = element.querySelector('i');
+      textElement.classList.toggle('hidden');
+      icon.classList.toggle('fa-plus');
+      icon.classList.toggle('fa-minus');
+    }
+
+    function handleScrollAnimations() {
+      const elements = document.querySelectorAll('.animate-on-scroll, .animate-from-left, .animate-from-right');
+      const windowHeight = window.innerHeight;
+
+      elements.forEach(element => {
+        const elementTop = element.getBoundingClientRect().top;
+        if (elementTop < windowHeight - 100) {
+          element.classList.add('visible');
+        }
+      });
+    }
+
+    window.addEventListener('scroll', handleScrollAnimations);
+    window.addEventListener('load', handleScrollAnimations);
+  </script>
+
+  <style>
+    .animate-on-scroll, .animate-from-left, .animate-from-right {
+      opacity: 0;
+      transition: all 0.6s ease-out;
+    }
+
+    .animate-on-scroll.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .animate-from-left {
+      transform: translateX(-50px);
+    }
+
+    .animate-from-left.visible {
+      opacity: 1;
+      transform: translateX(0);
+    }
+
+    .animate-from-right {
+      transform: translateX(50px);
+    }
+
+    .animate-from-right.visible {
+      opacity: 1;
+      transform: translateX(0);
+    }
+
+    .stars span {
+      animation: twinkle 2s infinite;
+    }
+
+    @keyframes twinkle {
+      0%, 100% { opacity: 0.5; }
+      50% { opacity: 1; }
+    }
+
+    .animate-marquee {
+      animation: marquee 20s linear infinite;
+    }
+
+    @keyframes marquee {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-100%); }
+    }
+  </style>
+</body>
+</html>

@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>CodeDrives - Live Code Editor</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" integrity="sha512-Evv84Mr4kqVGRNSgIGL/F/aIDqQb7xQ2vcrdIwxfjThSH8CSR7PBEakCr51Ck+w+/U6swU2Im1vVX0SVk9ABhg==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.13/codemirror.min.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.13/theme/dracula.min.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.13/addon/display/placeholder.min.css">
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-900 text-gray-100 font-sans flex h-screen overflow-hidden">
+  <div class="sidebar fixed inset-y-0 left-0 w-64 bg-gray-800 shadow-lg transform -translate-x-full transition-transform duration-300 ease-in-out md:transform-none md:static md:flex-shrink-0 z-50" id="sidebar">
+    <button class="md:hidden text-teal-400 text-xl p-4" onclick="toggleSidebar()"><i class="fas fa-times"></i></button>
+    <div class="p-4">
+      <h2 class="text-lg font-semibold text-teal-400 mb-4"><i class="fas fa-folder mr-2"></i>Repositories</h2>
+      <div class="relative mb-4">
+        <div class="dropdown-toggle bg-gray-700 text-gray-100 p-2 rounded-md cursor-pointer" onclick="toggleDropdown()">Select Repository</div>
+        <div class="dropdown-menu absolute w-full mt-1 bg-gray-700 border border-gray-600 rounded-md hidden max-h-48 overflow-y-auto z-10" id="dropdownMenu">
+          <input type="text" class="dropdown-search w-full p-2 bg-gray-800 text-gray-100 border-b border-gray-600 focus:outline-none" id="repoSearch" placeholder="Search repo..." oninput="filterRepos()">
+          <div id="repoListDropdown"></div>
+        </div>
+      </div>
+      <div class="controls space-y-3">
+        <input type="text" id="filename" class="w-full p-2 bg-gray-700 text-gray-100 rounded-md border border-gray-600 focus:outline-none focus:border-teal-400" placeholder="File name" />
+        <button onclick="saveFile()" class="w-full bg-teal-500 text-gray-900 font-semibold py-2 rounded-md hover:bg-teal-400 transition">Save <i class="fas fa-save ml-1"></i></button>
+        <span class="message text-green-400 text-sm" id="message"></span>
+        <button onclick="toggleAddRepo()" class="w-full bg-gray-700 text-gray-100 font-semibold py-2 rounded-md hover:bg-gray-600 transition">Create New Folder</button>
+        <div id="addRepoSection" class="hidden">
+          <input type="text" id="newRepoInput" class="w-full p-2 bg-gray-700 text-gray-100 rounded-md border border-gray-600 focus:outline-none focus:border-teal-400 mt-2" placeholder="Enter folder name">
+          <button onclick="createRepository()" class="w-full bg-teal-500 text-gray-900 font-semibold py-2 rounded-md hover:bg-teal-400 transition mt-2">Create</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="main flex-1 flex flex-col overflow-hidden">
+    <div class="topbar bg-gray-800 p-4 flex justify-between items-center border-b border-gray-700">
+      <button class="hamburger md:hidden text-teal-400 text-xl" onclick="toggleSidebar()"><i class="fas fa-bars"></i></button>
+      <h3 id="repoTitle" class="text-lg font-semibold text-teal-400">No Repository Selected</h3>
+      <div class="flex space-x-2">
+        <button class="top-right-btn bg-red-500 text-white px-3 py-1 rounded-md hover:bg-red-400 transition relative" onclick="copyShareLink()">
+          <i class="fas fa-share"></i>
+          <span class="tooltip absolute hidden bg-gray-700 text-white text-xs rounded px-2 py-1 -bottom-8 left-1/2 -translate-x-1/2">Copy Link</span>
+        </button>
+        <button class="top-right-btn bg-red-500 text-white px-3 py-1 rounded-md hover:bg-red-400 transition relative" onclick="copyAllCode()">
+          <i class="fas fa-copy"></i>
+          <span class="tooltip absolute hidden bg-gray-700 text-white text-xs rounded px-2 py-1 -bottom-8 left-1/2 -translate-x-1/2">Copy All Code</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="editor-toggle-buttons md:hidden flex space-x-2 p-2 bg-gray-800 border-b border-gray-700">
+      <button onclick="showEditor('html')" class="bg-teal-500 text-gray-900 font-semibold px-3 py-2 rounded-md hover:bg-teal-400 transition">HTML</button>
+      <button onclick="showEditor('css')" class="bg-teal-500 text-gray-900 font-semibold px-3 py-2 rounded-md hover:bg-teal-400 transition">CSS</button>
+      <button onclick="showEditor('js')" class="bg-teal-500 text-gray-900 font-semibold px-3 py-2 rounded-md hover:bg-teal-400 transition">JS</button>
+    </div>
+
+    <div class="editor-section flex flex-col md:flex-row gap-2 p-2 h-[60%] overflow-hidden">
+      <div class="editor-container flex flex-col flex-1 relative hidden md:flex" id="htmlEditor">
+        <div class="editor-label text-teal-400 text-sm mb-1 flex items-center gap-1"><i class="fab fa-html5"></i> HTML</div>
+        <button class="copy-code-btn absolute top-2 right-2 bg-teal-500 text-gray-900 px-2 py-1 rounded-md hover:bg-teal-400 transition z-10" onclick="copyCode('html')">
+          <i class="fas fa-copy"></i>
+          <span class="tooltip absolute hidden bg-gray-700 text-white text-xs rounded px-2 py-1 -bottom-8 left-1/2 -translate-x-1/2">Copy Code</span>
+        </button>
+        <textarea id="htmlCode"></textarea>
+      </div>
+      <div class="editor-container flex flex-col flex-1 relative hidden md:flex" id="cssEditor">
+        <div class="editor-label text-teal-400 text-sm mb-1 flex items-center gap-1"><i class="fab fa-css3-alt"></i> CSS</div>
+        <button class="copy-code-btn absolute top-2 right-2 bg-teal-500 text-gray-900 px-2 py-1 rounded-md hover:bg-teal-400 transition z-10" onclick="copyCode('css')">
+          <i class="fas fa-copy"></i>
+          <span class="tooltip absolute hidden bg-gray-700 text-white text-xs rounded px-2 py-1 -bottom-8 left-1/2 -translate-x-1/2">Copy Code</span>
+        </button>
+        <textarea id="cssCode"></textarea>
+      </div>
+      <div class="editor-container flex flex-col flex-1 relative hidden md:flex" id="jsEditor">
+        <div class="editor-label text-teal-400 text-sm mb-1 flex items-center gap-1"><i class="fab fa-js"></i> JS</div>
+        <button class="copy-code-btn absolute top-2 right-2 bg-teal-500 text-gray-900 px-2 py-1 rounded-md hover:bg-teal-400 transition z-10" onclick="copyCode('js')">
+          <i class="fas fa-copy"></i>
+          <span class="tooltip absolute hidden bg-gray-700 text-white text-xs rounded px-2 py-1 -bottom-8 left-1/2-1/2">Copy Code</span>
+        </button>
+        <textarea id="jsCode"></textarea>
+      </div>
+    </div>
+
+    <div class="preview-container flex flex-col h-[40%] bg-gray-800 border-t border-gray-700 p-2">
+      <button onclick="openFullPreview()" class="self-end bg-white text-gray-900 px-3 py-2 rounded-md mb-2 hover:bg-gray-200 transition"><i class="fas fa-expand mr-1"></i> Full Page Preview</button>
+      <iframe id="preview" class="flex-1 bg-white"></iframe>
+    </div>
+
+    <div id="fullPreviewContainer" class="hidden fixed inset-0 bg-white z-50 flex flex-col">
+      <iframe id="fullPreview" class="flex-1"></iframe>
+      <div class="bg-gray-800 p-2 text-center">
+        <button onclick="closeFullPreview()" class="bg-teal-500 text-gray-900 px-4 py-2 rounded-md hover:bg-teal-400 transition"><i class="fas fa-times mr-1"></i> Exit Full Preview</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.13/codemirror.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.13/mode/xml/xml.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.13/mode/css/css.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.13/mode/javascript/javascript.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.13/addon/display/placeholder.min.js"></script>
+
+  <script>
+    let repositories = JSON.parse(localStorage.getItem("repositories")) || [];
+    let currentRepo = JSON.parse(localStorage.getItem("currentRepo")) || null;
+    let htmlEditor, cssEditor, jsEditor;
+    let shareableLink = "Select a file to generate a shareable link";
+
+    function toggleSidebar() {
+      const sidebar = document.getElementById("sidebar");
+      sidebar.classList.toggle("translate-x-0");
+      sidebar.classList.toggle("-translate-x-full");
+    }
+
+    function showEditor(type) {
+      document.getElementById("htmlEditor").classList.remove("active", "flex");
+      document.getElementById("cssEditor").classList.remove("active", "flex");
+      document.getElementById("jsEditor").classList.remove("active", "flex");
+      document.getElementById(type + "Editor").classList.add("active", "flex");
+    }
+
+    function toggleDropdown() {
+      document.getElementById("dropdownMenu").classList.toggle("hidden");
+      filterRepos();
+    }
+
+    function filterRepos() {
+      const query = document.getElementById("repoSearch").value.toLowerCase();
+      const list = document.getElementById("repoListDropdown");
+      list.innerHTML = "";
+      repositories.forEach((repo, index) => {
+        if (repo.name.toLowerCase().includes(query)) {
+          const div = document.createElement("div");
+          div.className = "dropdown-item p-2 cursor-pointer hover:bg-teal-500 hover:text-gray-900 transition" + (currentRepo && currentRepo.name === repo.name ? " bg-teal-500 text-gray-900" : "");
+          div.textContent = repo.name;
+          div.onclick = () => {
+            selectRepo(index);
+            toggleDropdown();
+          };
+          list.appendChild(div);
+        }
+      });
+    }
+
+    function toggleAddRepo() {
+      const section = document.getElementById("addRepoSection");
+      section.classList.toggle("hidden");
+    }
+
+    function selectRepo(index) {
+      currentRepo = repositories[index];
+      localStorage.setItem("currentRepo", JSON.stringify(currentRepo));
+      document.getElementById("repoTitle").textContent = currentRepo.name;
+      filterRepos();
+    }
+
+    function createRepository() {
+      const name = document.getElementById("newRepoInput").value.trim();
+      if (!name) return alert("Enter repository name");
+      if (repositories.some(r => r.name === name)) return alert("Repository already exists!");
+      const newRepo = { name, files: [] };
+      repositories.push(newRepo);
+      localStorage.setItem("repositories", JSON.stringify(repositories));
+      document.getElementById("newRepoInput").value = "";
+      toggleAddRepo();
+      selectRepo(repositories.length - 1);
+      filterRepos();
+    }
+
+    function saveFile() {
+      const filename = document.getElementById("filename").value.trim();
+      if (!filename) return alert("Enter file name");
+      if (!currentRepo) return alert("Select a repository");
+      const html = htmlEditor.getValue();
+      const css = cssEditor.getValue();
+      const js = jsEditor.getValue();
+      const file = { name: filename, html, css, js, timestamp: new Date().toLocaleString() };
+      const index = repositories.findIndex(r => r.name === currentRepo.name);
+      repositories[index].files.push(file);
+      localStorage.setItem("repositories", JSON.stringify(repositories));
+      document.getElementById("message").textContent = "File Saved!";
+      setTimeout(() => document.getElementById("message").textContent = "", 3000);
+    }
+
+    function updatePreview() {
+      const html = htmlEditor.getValue();
+      const css = cssEditor.getValue();
+      const js = jsEditor.getValue();
+      const doc = document.getElementById("preview").contentDocument;
+      doc.open();
+      doc.write(`
+        <html><head><style>${css}</style></head>
+        <body>${html}<script>${js}<\/script></body></html>
+      `);
+      doc.close();
+    }
+
+    function openFullPreview() {
+      const html = htmlEditor.getValue();
+      const css = cssEditor.getValue();
+      const js = jsEditor.getValue();
+      const iframe = document.getElementById("fullPreview");
+      document.getElementById("fullPreviewContainer").classList.remove("hidden");
+      iframe.contentDocument.open();
+      iframe.contentDocument.write(`
+        <html><head><style>${css}</style></head>
+        <body>${html}<script>${js}<\/script></body></html>
+      `);
+      iframe.contentDocument.close();
+    }
+
+    function closeFullPreview() {
+      document.getElementById("fullPreviewContainer").classList.add("hidden");
+    }
+
+    function copyShareLink() {
+      const copyButton = document.querySelector(".top-right-btn[onclick='copyShareLink()']");
+      navigator.clipboard.writeText(shareableLink)
+        .then(() => {
+          copyButton.classList.add("copied");
+          copyButton.querySelector(".tooltip").textContent = "Link Copied!";
+          copyButton.querySelector(".tooltip").classList.remove("hidden");
+          copyButton.querySelector(".tooltip").classList.add("bg-green-400", "text-gray-900");
+          setTimeout(() => {
+            copyButton.classList.remove("copied");
+            copyButton.querySelector(".tooltip").textContent = "Copy Link";
+            copyButton.querySelector(".tooltip").classList.add("hidden");
+            copyButton.querySelector(".tooltip").classList.remove("bg-green-400", "text-gray-900");
+          }, 2000);
+        })
+        .catch(err => {
+          console.error("Failed to copy link: ", err);
+          alert("Failed to copy link!");
+        });
+    }
+
+    function copyAllCode() {
+      const html = htmlEditor.getValue();
+      const css = cssEditor.getValue();
+      const js = jsEditor.getValue();
+      const allCode = `HTML:\n${html}\n\nCSS:\n${css}\n\nJS:\n${js}`;
+      const copyButton = document.querySelector(".top-right-btn[onclick='copyAllCode()']");
+      navigator.clipboard.writeText(allCode)
+        .then(() => {
+          copyButton.classList.add("copied");
+          copyButton.querySelector(".tooltip").textContent = "Code Copied!";
+          copyButton.querySelector(".tooltip").classList.remove("hidden");
+          copyButton.querySelector(".tooltip").classList.add("bg-green-400", "text-gray-900");
+          setTimeout(() => {
+            copyButton.classList.remove("copied");
+            copyButton.querySelector(".tooltip").textContent = "Copy All Code";
+            copyButton.querySelector(".tooltip").classList.add("hidden");
+            copyButton.querySelector(".tooltip").classList.remove("bg-green-400", "text-gray-900");
+          }, 2000);
+        })
+        .catch(err => {
+          console.error("Failed to copy code: ", err);
+          alert("Failed to copy code!");
+        });
+    }
+
+    function copyCode(type) {
+      let editor;
+      if (type === "html") editor = htmlEditor;
+      else if (type === "css") editor = cssEditor;
+      else if (type === "js") editor = jsEditor;
+      const code = editor.getValue();
+      const copyButton = document.querySelector(`#${type}Editor .copy-code-btn`);
+      navigator.clipboard.writeText(code)
+        .then(() => {
+          copyButton.classList.add("copied");
+          copyButton.querySelector(".tooltip").textContent = "Code Copied!";
+          copyButton.querySelector(".tooltip").classList.remove("hidden");
+          copyButton.querySelector(".tooltip").classList.add("bg-green-400", "text-gray-900");
+          setTimeout(() => {
+            copyButton.classList.remove("copied");
+            copyButton.querySelector(".tooltip").textContent = "Copy Code";
+            copyButton.querySelector(".tooltip").classList.add("hidden");
+            copyButton.querySelector(".tooltip").classList.remove("bg-green-400", "text-gray-900");
+          }, 2000);
+        })
+        .catch(err => {
+          console.error("Failed to copy code: ", err);
+          alert("Failed to copy code!");
+        });
+    }
+
+    window.onload = function () {
+      htmlEditor = CodeMirror.fromTextArea(document.getElementById("htmlCode"), {
+        mode: "xml",
+        theme: "dracula",
+        lineNumbers: true,
+        lineWrapping: true,
+        placeholder: "Write your HTML code here..."
+      });
+      cssEditor = CodeMirror.fromTextArea(document.getElementById("cssCode"), {
+        mode: "css",
+        theme: "dracula",
+        lineNumbers: true,
+        lineWrapping: true,
+        placeholder: "Write your CSS code here..."
+      });
+      jsEditor = CodeMirror.fromTextArea(document.getElementById("jsCode"), {
+        mode: "javascript",
+        theme: "dracula",
+        lineNumbers: true,
+        lineWrapping: true,
+        placeholder: "Write your JavaScript code here..."
+      });
+
+      filterRepos();
+      if (currentRepo) document.getElementById("repoTitle").textContent = currentRepo.name;
+
+      const urlParams = new URLSearchParams(window.location.search);
+      const fileIndex = parseInt(urlParams.get("fileIndex"), 10);
+
+      if (!isNaN(fileIndex) && currentRepo && fileIndex >= 0 && fileIndex < currentRepo.files.length) {
+        const file = currentRepo.files[fileIndex];
+        if (file) {
+          htmlEditor.setValue(file.html || "");
+          cssEditor.setValue(file.css || "");
+          jsEditor.setValue(file.js || "");
+          document.getElementById("filename").value = file.name || "";
+          const owner = currentRepo.owner || "unknown";
+          const repoName = currentRepo.name || "unnamed-repo";
+          const fileName = file.name || "unnamed-file";
+          shareableLink = `codedrives/${owner}/${repoName}/${fileName}`;
+        }
+      } else {
+        const storedFileIndex = localStorage.getItem("fileToViewIndex");
+        if (storedFileIndex !== null && currentRepo && storedFileIndex >= 0 && storedFileIndex < currentRepo.files.length) {
+          const file = currentRepo.files[parseInt(storedFileIndex)];
+          if (file) {
+            htmlEditor.setValue(file.html || "");
+            cssEditor.setValue(file.css || "");
+            jsEditor.setValue(file.js || "");
+            document.getElementById("filename").value = file.name || "";
+            const owner = currentRepo.owner || "unknown";
+            const repoName = currentRepo.name || "unnamed-repo";
+            const fileName = file.name || "unnamed-file";
+            shareableLink = `codedrives/${owner}/${repoName}/${fileName}`;
+          }
+          localStorage.removeItem("fileToViewIndex");
+        }
+      }
+
+      updatePreview();
+      htmlEditor.on("change", updatePreview);
+      cssEditor.on("change", updatePreview);
+      jsEditor.on("change", updatePreview);
+
+      if (window.innerWidth <= 768) {
+        showEditor('html');
+      }
+    };
+  </script>
+</body>
+</html>
